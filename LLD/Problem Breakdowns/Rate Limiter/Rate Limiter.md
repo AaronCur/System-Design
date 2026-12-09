@@ -1,6 +1,6 @@
 # LLD Problem Breakdown: Rate Limiter
 
-*HelloInterview problem, and the Week 4 LLD deliverable. It pairs with this week's HLD notes (`HLD/Core Concepts/Core Building Blocks.md`): this is the in-memory, single-process version, and Redis is the distributed follow-up.*
+*HelloInterview problem, and the Week 4 LLD deliverable in the earlier 12-week plan. It pairs with this week's HLD notes (`HLD/Core Concepts/Core Building Blocks.md`): this is the in-memory, single-process version, and Redis is the distributed follow-up.*
 
 ---
 

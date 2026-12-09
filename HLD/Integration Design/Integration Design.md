@@ -7,8 +7,8 @@
 | 1 | API Design: resources, errors, pagination, idempotency, versioning | [API Design](API%20Design/API%20Design.md) | [Cheat Sheet](API%20Design/Cheat%20Sheet.md) | Ready to study |
 | 1 | HLD Delivery Framework for integration rounds | [Delivery Framework](Delivery%20Framework/Delivery%20Framework.md) | — | To write |
 | 2 | Auth: OAuth2/OIDC, API keys, mTLS, service-to-service | [Auth](Auth/Auth.md) | — | To write |
-| 3 | Async and events: webhooks, queues, idempotency, retries, DLQs | [Async and Events](Async%20and%20Events/Async%20and%20Events.md) | — | To write |
-| 4 (light) | Data integration: batch vs streaming, CDC, schema evolution | [Data Integration](Data%20Integration/Data%20Integration.md) | — | To write |
+| 3 (light) | Data integration: batch vs streaming, CDC, schema evolution | [Data Integration](Data%20Integration/Data%20Integration.md) | — | To write |
+| 4 | Async and events: webhooks, queues, idempotency, retries, DLQs | [Async and Events](Async%20and%20Events/Async%20and%20Events.md) | — | To write |
 | 5 | Reliability at the boundary: rate limits, backoff, circuit breakers, observability | [Reliability](Reliability/Reliability%20at%20the%20Boundary.md) | — | To write |
 
 **Worked designs** live in [Problem Breakdowns](../Problem%20Breakdowns/Problem%20Breakdowns.md).

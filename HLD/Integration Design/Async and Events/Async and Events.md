@@ -1,6 +1,6 @@
 # Integration Design: Async and Events
 
-*Week 3. Webhooks, queues, idempotency keys, retries with backoff, dead-letter queues and ordering. Prompt to design out loud: "Deliver webhooks reliably to thousands of customers."*
+*Week 4. Webhooks, queues, idempotency keys, retries with backoff, dead-letter queues and ordering. Prompt to design out loud: "Deliver webhooks reliably to thousands of customers."*
 
 ---
 
