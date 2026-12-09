@@ -1,6 +1,6 @@
 # HLD Foundations: Core Building Blocks
 
-*HelloInterview "System Design in a Hurry" — Core Concepts. Week 4 deep dive: scaling, load balancing, caching, CAP theorem, replication and sharding. These are the tools you reach for during the high-level design and deep-dive stages, not topics you present on their own.*
+*HelloInterview "System Design in a Hurry" — Core Concepts. Week 4 deep dive in the earlier 12-week plan: scaling, load balancing, caching, CAP theorem, replication and sharding. These are the tools you reach for during the high-level design and deep-dive stages, not topics you present on their own.*
 
 ---
 

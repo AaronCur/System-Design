@@ -1,6 +1,6 @@
 # Integration Design: Data Integration
 
-*Week 4 (light, reading only). Batch vs streaming, change data capture and schema evolution.*
+*Week 3 (light, reading only). Batch vs streaming, change data capture and schema evolution.*
 
 ---
 

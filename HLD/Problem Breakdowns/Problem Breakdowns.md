@@ -4,7 +4,7 @@
 
 | Week | Problem | Reference | Notes | Status |
 | ---- | ------- | --------- | ----- | ------ |
-| 3 | Webhook delivery to thousands of customers | Stripe webhook docs | — | To do |
+| 4 | Webhook delivery to thousands of customers | Stripe webhook docs | — | To do |
 | 5 | Distributed rate limiter | [HelloInterview breakdown](https://hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter) | — | To do |
 | 6 | Integrate an external payment provider into a legacy system | [HelloInterview Payment System](https://www.hellointerview.com/learn/system-design/problem-breakdowns/payment-system) (a Stripe question) | — | To do |
 | 7 | WebLogic → OpenShift migration as a customer case study | Your own project | — | To do |
