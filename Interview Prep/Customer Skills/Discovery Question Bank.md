@@ -1,6 +1,6 @@
 # Discovery Question Bank
 
-*Week 2. A discovery call finds the customer's real problem before you pitch anything. Aim to listen ~70% of the time, ask open questions, and summarise back before moving on. Add your own questions as you practise.*
+*Week 3. A discovery call finds the customer's real problem before you pitch anything. Aim to listen ~70% of the time, ask open questions, and summarise back before moving on. Add your own questions as you practise.*
 
 ## Current state
 - Walk me through how this works today.
