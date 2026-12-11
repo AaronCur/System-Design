@@ -387,7 +387,7 @@ Offer two or three and let the interviewer pick:
 2. **Double-booking race.** Two partners book the last slot at the same time: constraint or row lock, the loser gets `slot_unavailable`. Mention short holds (`POST /v1/holds` with a TTL) if partners need time to take payment before confirming.
 3. **Reconciliation.** Webhooks plus the `updated_after` sync, and what the partner does when they disagree (our record wins; they update theirs).
 4. **Versioning and deprecation.** Additive changes ship any time; breaking changes go behind a new version with a long deprecation window and a `Deprecation` header.
-5. **Auth.** OAuth2 client credentials per partner, scopes such as `bookings:write`, rotating secrets (Week 2).
+5. **Auth.** OAuth2 client credentials per partner, scopes such as `bookings:write`, rotating secrets (Week 3).
 6. **Rate limits.** Per partner, token bucket, `RateLimit-*` headers and `Retry-After` (Week 5).
 
 ### 10.8 What the partner has to build (the "strong" part)

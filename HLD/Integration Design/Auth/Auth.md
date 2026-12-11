@@ -1,6 +1,6 @@
 # Integration Design: Auth
 
-*Week 2. OAuth2 and OIDC flows, API keys, mTLS and service-to-service auth. Prompt to design out loud: "A partner wants to call our API on behalf of their users."*
+*Week 3. OAuth2 and OIDC flows, API keys, mTLS and service-to-service auth. Prompt to design out loud: "A partner wants to call our API on behalf of their users."*
 
 ---
 
