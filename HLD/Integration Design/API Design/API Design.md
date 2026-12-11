@@ -215,20 +215,204 @@ The technical answer gets you to "solid". This is what gets you to "strong" in a
 
 **Prompt:** "A partner wants to create and manage bookings on our platform from their own system."
 
-**Clarify first:** How many partners and how much traffic? Do they need to be told about changes we make (e.g. a cancellation by us)? Do they need to sync all bookings, or only the ones they create?
+> **Stop here.** Set a 20-minute timer and design it out loud before reading on. Then compare your answer with the one below and grade it against section 11.
 
-**Endpoints:**
+This answer follows the delivery framework order, and is written the way you'd say it in the room. Timings are for a 45-minute integration round where the API is most of the conversation.
+
+### 10.1 Requirements (~5 min)
+
+**Clarifying questions, with the answers this example assumes:**
+
+| Question | Assumed answer | Why it changes the design |
+|---|---|---|
+| What is being booked? | Time slots on a resource (a room, a practitioner, a vehicle) | Slots can run out, so double-booking is the main business risk |
+| How many partners, how much traffic? | ~200 partners; peaks of a few hundred creates per second | Per-partner rate limits; nothing exotic needed at this scale |
+| Do partners create bookings only, or also read and change them? | Create, read, cancel, reschedule | Defines the endpoint set |
+| Can bookings change on our side? | Yes: we can cancel (e.g. the resource becomes unavailable) | Partners must be told: webhooks |
+| Do partners sync all their bookings? | Yes, a nightly reconciliation | Needs a reliable list endpoint: cursor pagination |
+| Is payment part of this? | No, the partner takes payment | Keeps payment out of scope; say so explicitly |
+
+**Functional:** check availability; create a booking; read one; list them; cancel; reschedule; be notified of changes.
+
+**Non-functional:**
+- **No double bookings**, and no duplicate bookings from retries. This is the one to say first.
+- Partners integrate once and don't touch the code for years, so **no surprise breaking changes**.
+- Easy to debug from the partner's side: clear errors, request IDs.
+- Fair use between partners: one partner's bad loop can't hurt the others.
+
+**Out of scope (say it out loud):** payments, the end-user UI, partner onboarding.
+
+### 10.2 Core entities (~2 min)
+
+- **Partner:** the API client. Owns credentials, rate limits and a webhook endpoint.
+- **Resource:** the thing being booked.
+- **Slot:** a bookable time window on a resource.
+- **Booking:** a partner's claim on a slot. Has a status: `confirmed` → `cancelled`, with `rescheduled` handled as a change to the slot.
+- **Webhook event:** a record of a change, delivered to the partner.
+
+### 10.3 API (~15 min)
 
 ```
-POST   /v1/bookings                    create (Idempotency-Key required)
-GET    /v1/bookings/{id}               read
-GET    /v1/bookings?status=&cursor=    list, cursor-paginated
-POST   /v1/bookings/{id}/cancel        state transition (Idempotency-Key required)
+GET    /v1/availability?resource_id=&from=&to=     list open slots
+POST   /v1/bookings                                create          (Idempotency-Key required)
+GET    /v1/bookings/{id}                           read
+GET    /v1/bookings?status=&updated_after=&cursor= list, cursor-paginated
+POST   /v1/bookings/{id}/reschedule                change the slot (Idempotency-Key required)
+POST   /v1/bookings/{id}/cancel                    cancel          (Idempotency-Key required)
 ```
 
-**Events (webhooks):** `booking.confirmed`, `booking.cancelled`, `booking.updated`.
+**Create:**
 
-**Deep dives to offer:** idempotency on create and cancel; cursor pagination for the partner's nightly reconciliation sync; auth with OAuth2 client credentials per partner (Week 2); per-partner rate limits (Week 5).
+```http
+POST /v1/bookings
+Authorization: Bearer <partner access token>
+Idempotency-Key: 9b2f6c1e-0d4a-4e8b-a1c3-...
+Content-Type: application/json
+
+{
+  "slot_id": "slot_4Qx...",
+  "customer": { "name": "Siobhán Byrne", "email": "siobhan@example.com" },
+  "external_reference": "partner-order-88213",
+  "metadata": { "channel": "mobile-app" }
+}
+```
+
+```http
+201 Created
+Location: /v1/bookings/bk_8f3a...
+
+{
+  "id": "bk_8f3a...",
+  "status": "confirmed",
+  "slot": { "id": "slot_4Qx...", "resource_id": "res_2Lm...", "start": "2027-01-14T09:00:00Z", "end": "2027-01-14T09:30:00Z" },
+  "customer": { "name": "Siobhán Byrne", "email": "siobhan@example.com" },
+  "external_reference": "partner-order-88213",
+  "metadata": { "channel": "mobile-app" },
+  "created_at": "2026-12-09T17:52:11Z",
+  "updated_at": "2026-12-09T17:52:11Z"
+}
+```
+
+**Why each choice (say these, they're what the interviewer is listening for):**
+
+- **`external_reference`** lets the partner store their own order ID on our booking, so both sides can match records without keeping a mapping table. It's also searchable when their support team calls ours.
+- **`metadata`** is a free-form bag of strings for the partner's own use. Cheap to add, and it saves a whole class of feature requests.
+- **Idempotency-Key on every POST.** If the create times out and the partner retries, they get the original booking back, not a second one (section 5).
+- **`cancel` and `reschedule` are `POST` sub-resources, not `DELETE` or `PATCH`.** A cancelled booking still exists (for history, refunds and the partner's records), and each transition has its own rules, such as a cancellation cut-off. `DELETE` would imply it's gone.
+- **`/v1` in the URL** for the obvious major version, plus account-pinned dated versions for smaller changes if they ask (section 6).
+- **`updated_after` on the list** is what makes the nightly reconciliation cheap: the partner only pages through what changed.
+- **Timestamps in UTC ISO 8601**, IDs opaque and prefixed.
+
+**List (for the reconciliation sync):**
+
+```http
+GET /v1/bookings?updated_after=2026-12-08T00:00:00Z&limit=100&cursor=bk_7Zq...
+
+200 OK
+{
+  "data": [ { "id": "bk_8f3a...", "status": "confirmed", "...": "..." } ],
+  "has_more": true,
+  "next_cursor": "bk_8f3a..."
+}
+```
+
+Order by `(updated_at, id)` so the cursor is unambiguous, and cap `limit` at 100.
+
+### 10.4 Errors (~3 min)
+
+One shape everywhere (RFC 9457, section 3), with a stable `code` the partner can branch on:
+
+| Situation | Status | `code` | Partner should |
+|---|---|---|---|
+| Slot taken between their availability check and the create | 409 | `slot_unavailable` | Re-fetch availability and offer another slot |
+| Past the cancellation cut-off | 422 | `cancellation_window_closed` | Show the customer the policy; don't retry |
+| Same Idempotency-Key, different body | 422 | `idempotency_key_reused` | Fix the bug: one key per logical attempt |
+| Same key still being processed | 409 | `request_in_progress` | Back off and retry with the same key |
+| Booking belongs to another partner | 404 | `not_found` | Don't retry (404, not 403, so we don't confirm it exists) |
+| Too many requests | 429 | `rate_limited` | Wait for `Retry-After`, then back off |
+| Our side failed | 5xx | `internal_error` | Retry with backoff **and the same Idempotency-Key** |
+
+```json
+{
+  "type": "https://api.example.com/errors/slot-unavailable",
+  "title": "Slot unavailable",
+  "status": 409,
+  "detail": "Slot slot_4Qx... was booked by another request.",
+  "code": "slot_unavailable",
+  "request_id": "req_7Hk2..."
+}
+```
+
+### 10.5 Webhooks (~3 min)
+
+We need to tell partners about changes they didn't make. Events: `booking.rescheduled` and `booking.cancelled`, plus `booking.created` if the partner's bookings can also be made through another channel (such as our own app).
+
+```json
+{
+  "id": "evt_1Ab...",
+  "type": "booking.cancelled",
+  "created_at": "2026-12-10T08:15:02Z",
+  "data": { "booking_id": "bk_8f3a...", "status": "cancelled", "cancelled_by": "platform", "reason": "resource_unavailable" }
+}
+```
+
+- **Signed** with a per-partner secret (HMAC header), so the partner can verify it came from us.
+- **At-least-once delivery** with retries and backoff, so the partner must **dedupe on `evt_` id**.
+- **Order isn't guaranteed.** Either the partner compares `updated_at`, or the payload stays thin and they `GET` the booking for the latest state. The thin payload is the safer default.
+- Webhooks can still be missed, which is why the nightly `updated_after` sync exists: webhooks for speed, the list for correctness.
+
+The full delivery design (queues, retries, DLQ) is the Week 4 prompt, so name it here and move on.
+
+### 10.6 High-level design (~5 min)
+
+Keep it short. In this round the API is the design.
+
+```
+Partner ──HTTPS──▶ API gateway ──▶ Booking service ──▶ Postgres
+                   (auth, rate      │                  (bookings, slots,
+                   limits, request  │                   idempotency keys,
+                   IDs)             ▼                   outbox)
+                              Outbox ──▶ Webhook dispatcher ──▶ Partner endpoint
+```
+
+- **The gateway** handles OAuth2 client credentials (one client per partner), per-partner rate limits and request IDs.
+- **No double booking:** a unique constraint on `slot_id` for active bookings (or `SELECT ... FOR UPDATE` on the slot row) inside the same transaction as the insert. The second request loses and gets the 409.
+- **Transactional outbox:** the booking row and its event are written in one transaction, so we never confirm a booking without emitting the event, or the other way round. The dispatcher reads the outbox and delivers.
+
+### 10.7 Deep dives to offer (~10 min)
+
+Offer two or three and let the interviewer pick:
+
+1. **Idempotency under concurrency.** Unique `(partner_id, idempotency_key)`; store the response; same key with a different body is a client bug (section 5).
+2. **Double-booking race.** Two partners book the last slot at the same time: constraint or row lock, the loser gets `slot_unavailable`. Mention short holds (`POST /v1/holds` with a TTL) if partners need time to take payment before confirming.
+3. **Reconciliation.** Webhooks plus the `updated_after` sync, and what the partner does when they disagree (our record wins; they update theirs).
+4. **Versioning and deprecation.** Additive changes ship any time; breaking changes go behind a new version with a long deprecation window and a `Deprecation` header.
+5. **Auth.** OAuth2 client credentials per partner, scopes such as `bookings:write`, rotating secrets (Week 2).
+6. **Rate limits.** Per partner, token bucket, `RateLimit-*` headers and `Retry-After` (Week 5).
+
+### 10.8 What the partner has to build (the "strong" part)
+
+Close by saying this out loud. It's what separates a solid answer from a strong one in an SE or integration round:
+
+- Store our `bk_` ID against their order ID (or rely on `external_reference`).
+- Generate one Idempotency-Key per booking attempt, and reuse it on every retry of that attempt.
+- Handle `slot_unavailable` in their UI by offering another slot.
+- Back off on 429 and 5xx.
+- Verify webhook signatures and dedupe on event ID.
+- Run the nightly reconciliation.
+
+And what we give them to make that easy: a sandbox with test keys, docs with copy-pasteable examples, a request log in the partner dashboard searchable by `request_id`, and a changelog.
+
+### 10.9 Common mistakes to check your answer against
+
+- Jumping to endpoints without asking what's being booked or whether we can change bookings.
+- `POST /createBooking` style verbs in URLs.
+- No idempotency on create, or a key that's regenerated on every retry.
+- `DELETE /bookings/{id}` for cancel.
+- Offset pagination for the sync.
+- A different error shape per endpoint, or only a message with no machine-readable code.
+- Forgetting that we can change bookings too, so no webhooks.
+- Spending 15 minutes on databases and scaling when the interviewer wanted the contract.
 
 ---
 
@@ -245,6 +429,7 @@ POST   /v1/bookings/{id}/cancel        state transition (Idempotency-Key require
 - HelloInterview: [Core Concepts: API Design](https://hellointerview.com/learn/system-design/core-concepts/api-design). This file follows it, with an integration slant.
 - HelloInterview: [Delivery Framework](https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction). Where the API step sits.
 - Stripe API reference: the pagination, errors, idempotent requests and versioning sections. The best public example of an integration-first API.
+- HelloInterview: Ticketmaster problem breakdown. A full worked design with a booking API, aimed at a general scaling round; useful for the seat-contention deep dive in 10.7.
 - RFC 9457: Problem Details for HTTP APIs. The error shape in section 3.
 - Cross-reference: `Core Building Blocks.md` section 0 for the HLD delivery framework.
 - Cross-reference: `LLD/Problem Breakdowns/Rate Limiter`, where the algorithms behind 429s live (Week 5).
