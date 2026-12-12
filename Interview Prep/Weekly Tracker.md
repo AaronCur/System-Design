@@ -3,7 +3,7 @@
 *Combined plan, Mon 14 Dec – Fri 12 Feb. Slots A–E are the core (~4–5 hrs); F is the optional FDE add-on. A missed week slides; don't double up. The full plan, with resources and "done when" checks for each slot, is the Claude doc "Job Search Prep Plan (combined) — SE / Integration, FDE optional".*
 
 ## Week 1 (14 – 18 Dec)
-*Sandbox: C, the [story bank](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/05-story-bank/STORIES.md)*
+*Labs: C, the [story bank](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/05-story-bank/STORIES.md)*
 
 - [ ] A: API design: read HelloInterview API Design + Delivery Framework; design a bookings API out loud
 - [ ] B: Shortlist 8–10 target companies; pick a CV variant per company; refresh LinkedIn
@@ -20,7 +20,7 @@
 ## Off (27 Dec – 2 Jan): Val Thorens
 
 ## Week 3 (4 – 8 Jan)
-*Sandbox: A, prompt 3 of the [integration design prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/01-integration-design/PROMPTS.md); B, the [Fin discovery call](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/01-discovery-roleplay/BRIEF.md); F, the [decomposition prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/04-decomposition/PROMPTS.md)*
+*Labs: A, prompt 3 of the [integration design prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/01-integration-design/PROMPTS.md); B, the [Fin discovery call](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/01-discovery-roleplay/BRIEF.md); F, the [decomposition prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/04-decomposition/PROMPTS.md)*
 
 - [ ] A: Auth: OAuth2/OIDC, API keys, mTLS; design "partner calls our API on behalf of users"
 - [ ] B: Discovery question bank; one mock discovery call
@@ -30,7 +30,7 @@
 - [ ] F (optional): Retries + logging on the client; one decomposition mock
 
 ## Week 4 (11 – 15 Jan)
-*Sandbox: A, prompt 2 of the [integration design prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/01-integration-design/PROMPTS.md); F, the [Stripe lab webhook handler](https://github.com/AaronCur/integration-labs/blob/HEAD/src/routes/webhooks.js) as a worked example*
+*Labs: A, prompt 2 of the [integration design prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/01-integration-design/PROMPTS.md); F, the [Stripe lab webhook handler](https://github.com/AaronCur/integration-labs/blob/HEAD/src/routes/webhooks.js) as a worked example*
 
 - [ ] A: Async and events; design webhook delivery
 - [ ] B: Write the Places Been demo script
@@ -40,7 +40,7 @@
 - [ ] F (optional): FastAPI webhook receiver with signature check, dedupe and tests
 
 ## Week 5 (18 – 22 Jan)
-*Sandbox: A, scenarios A and D of the [troubleshooting scenarios](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/03-troubleshooting/SCENARIOS.md)*
+*Labs: A, scenarios A and D of the [troubleshooting scenarios](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/03-troubleshooting/SCENARIOS.md)*
 
 - [ ] A: Reliability at the boundary; troubleshoot the 429s-after-launch prompt
 - [ ] B: Record a 10-minute demo; note 3 fixes
@@ -51,7 +51,7 @@
 - [ ] **Checkpoint (Fri 22 Jan):** demo recorded, 4 stories, ≥3 applications out; decide on the FDE add-on for weeks 6–8
 
 ## Week 6 (25 – 29 Jan)
-*Sandbox: A, prompt 1 of the [integration design prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/01-integration-design/PROMPTS.md) (if time); B, the objections half of the [Fin objections and presentation](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/05-objections-and-presentation/BRIEF.md)*
+*Labs: A, prompt 1 of the [integration design prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/01-integration-design/PROMPTS.md) (if time); B, the objections half of the [Fin objections and presentation](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/05-objections-and-presentation/BRIEF.md)*
 
 - [ ] A: Full design mock: payment provider into a legacy system; compare with HelloInterview Payment System
 - [ ] B: Objection handling role-play
@@ -61,7 +61,7 @@
 - [ ] F (optional): Ship an LLM feature in Places Been
 
 ## Week 7 (1 – 5 Feb)
-*Sandbox: A, prompt 4 of the [integration design prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/01-integration-design/PROMPTS.md); B, the presentation half of the [Fin objections and presentation](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/05-objections-and-presentation/BRIEF.md); E, [build a data sync job](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/02-build-a-sync-job/TASK.md); F, the [Stripe lab: debug a customer integration](https://github.com/AaronCur/integration-labs/blob/HEAD/exercises/01-debug-customer-integration/TICKET.md) and the [Fin P1 escalation debug](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/04-debug-fin-escalation/TICKET.md)*
+*Labs: A, prompt 4 of the [integration design prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/01-integration-design/PROMPTS.md); B, the presentation half of the [Fin objections and presentation](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/05-objections-and-presentation/BRIEF.md); E, [build a data sync job](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/02-build-a-sync-job/TASK.md); F, the [Stripe lab: debug a customer integration](https://github.com/AaronCur/integration-labs/blob/HEAD/exercises/01-debug-customer-integration/TICKET.md) and the [Fin P1 escalation debug](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/04-debug-fin-escalation/TICKET.md)*
 
 - [ ] A: Whiteboard the WebLogic → OpenShift migration as a case study
 - [ ] B: 15-minute technical presentation to a mixed audience
@@ -71,7 +71,7 @@
 - [ ] F (optional): Second timed build + debug-a-snippet drill
 
 ## Week 8 (8 – 12 Feb)
-*Sandbox: E, the [decomposition prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/04-decomposition/PROMPTS.md); F, the [Fin data connector build](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/03-build-data-connector/TASK.md)*
+*Labs: E, the [decomposition prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/04-decomposition/PROMPTS.md); F, the [Fin data connector build](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/03-build-data-connector/TASK.md)*
 
 - [ ] A: Full mock loop: integration design + discovery/demo round
 - [ ] B: Company-specific prep for every live process
@@ -81,7 +81,7 @@
 - [ ] F (optional): FDE mock coding loop
 - [ ] **Checkpoint (Fri 12 Feb):** mock loop done, 6 polished stories, sabbatical vs offer reviewed
 
-## Sandbox exercises with no week yet
+## Lab exercises with no week yet
 - The [Stripe lab: SQL reconciliation](https://github.com/AaronCur/integration-labs/blob/HEAD/exercises/02-sql-reconciliation/QUESTIONS.md) and the [Fin business case and POC](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/02-roi-and-poc/QUESTIONS.md): use them if a loop has a SQL round
 - Prompt 5 (customer data platform) of the [integration design prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/01-integration-design/PROMPTS.md)
 
