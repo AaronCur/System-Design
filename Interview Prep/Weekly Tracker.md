@@ -30,7 +30,7 @@
 - [ ] F (optional): Retries + logging on the client; one decomposition mock
 
 ## Week 4 (11 – 15 Jan)
-*Labs: A, prompt 2 of the [integration design prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/01-integration-design/PROMPTS.md); F, the [Stripe lab webhook handler](https://github.com/AaronCur/integration-labs/blob/HEAD/src/routes/webhooks.js) as a worked example*
+*Labs: A, prompt 2 of the [integration design prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/01-integration-design/PROMPTS.md); F, the [Stripe lab webhook handler](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/stripe/src/routes/webhooks.js) as a worked example*
 
 - [ ] A: Async and events; design webhook delivery
 - [ ] B: Write the Places Been demo script
@@ -61,7 +61,7 @@
 - [ ] F (optional): Ship an LLM feature in Places Been
 
 ## Week 7 (1 – 5 Feb)
-*Labs: A, prompt 4 of the [integration design prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/01-integration-design/PROMPTS.md); B, the presentation half of the [Fin objections and presentation](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/05-objections-and-presentation/BRIEF.md); E, [build a data sync job](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/02-build-a-sync-job/TASK.md); F, the [Stripe lab: debug a customer integration](https://github.com/AaronCur/integration-labs/blob/HEAD/exercises/01-debug-customer-integration/TICKET.md) and the [Fin P1 escalation debug](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/04-debug-fin-escalation/TICKET.md)*
+*Labs: A, prompt 4 of the [integration design prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/01-integration-design/PROMPTS.md); B, the presentation half of the [Fin objections and presentation](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/05-objections-and-presentation/BRIEF.md); E, [build a data sync job](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/02-build-a-sync-job/TASK.md); F, the [Stripe lab: debug a customer integration](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/stripe/exercises/01-debug-customer-integration/TICKET.md) and the [Fin P1 escalation debug](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/04-debug-fin-escalation/TICKET.md)*
 
 - [ ] A: Whiteboard the WebLogic → OpenShift migration as a case study
 - [ ] B: 15-minute technical presentation to a mixed audience
@@ -82,7 +82,7 @@
 - [ ] **Checkpoint (Fri 12 Feb):** mock loop done, 6 polished stories, sabbatical vs offer reviewed
 
 ## Lab exercises with no week yet
-- The [Stripe lab: SQL reconciliation](https://github.com/AaronCur/integration-labs/blob/HEAD/exercises/02-sql-reconciliation/QUESTIONS.md) and the [Fin business case and POC](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/02-roi-and-poc/QUESTIONS.md): use them if a loop has a SQL round
+- The [Stripe lab: SQL reconciliation](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/stripe/exercises/02-sql-reconciliation/QUESTIONS.md) and the [Fin business case and POC](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/fin/exercises/02-roi-and-poc/QUESTIONS.md): use them if a loop has a SQL round
 - Prompt 5 (customer data platform) of the [integration design prompts](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/01-integration-design/PROMPTS.md)
 
 ## Before Christmas
