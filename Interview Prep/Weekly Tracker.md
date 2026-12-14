@@ -5,7 +5,7 @@
 ## Week 1 (14 – 18 Dec)
 *Labs: C, the [story bank](https://github.com/AaronCur/integration-labs/blob/HEAD/labs/generic/exercises/05-story-bank/STORIES.md)*
 
-- [ ] A: API design: read HelloInterview API Design + Delivery Framework; design a bookings API out loud
+- [ ] A: API design: read HelloInterview API Design + Delivery Framework; design a [bookings API](Practice/01%20Bookings%20API.md) out loud
 - [ ] B: Shortlist 8–10 target companies; pick a CV variant per company; refresh LinkedIn
 - [ ] C: List 8–10 story one-liners; draft the client escalation story
 - [ ] D: Send 1 application
