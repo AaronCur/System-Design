@@ -2,6 +2,12 @@
 
 Quick-reference version of `API Design.md` — for interview warm-ups, not first-time learning.
 
+> [!TIP] How to start (when you go blank)
+> 1. **Nouns → entities.** Underline the nouns in the brief. Each one is probably an entity.
+> 2. **For each entity, ask "what does it belong to?"** That gives the relationships and the nested paths.
+> 3. **Each requirement → one endpoint.** Verb + noun gives method + path. Filters go in the query string.
+> 4. **For each endpoint, ask "what can go wrong?"** That gives the status codes and leads into the deep dives.
+
 ## The One Rule
 Design from the caller's side: every choice should make the customer's integration easier to get right and harder to get wrong.
 
