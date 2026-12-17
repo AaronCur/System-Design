@@ -78,12 +78,24 @@ classDiagram
 
 ## Endpoints
 
-*Session 1: first two rows done. Pick up from "create a booking".*
+*Sessions 1 and 2: all done.*
 
 | Method | Path | Purpose | Status codes |
 | ------ | ---- | ------- | ------------ |
 | GET | `/v1/businesses/{id}/services` | List a business's services | 200, 404 if the business doesn't exist |
 | GET | `/v1/businesses/{id}/services/{id}/slots?status=available&startDate=2026-12-14&endDate=2026-12-16&staff_id=123&limit=20&cursor=...` | Search available slots for a service. `staff_id` is optional: leave it out for "any stylist" | 200, 404 |
+| POST | `/v1/bookings` (header `Idempotency-Key`) | Create a booking for a slot | 201 created, 409 slot already taken, 404 or 422 slot doesn't exist, 422 key reused with a different body |
+| GET | `/v1/bookings/{id}` | Get a booking | 200, 404 (also when it belongs to another partner), 400 malformed ID |
+| POST | `/v1/bookings/{id}/reschedule` | Move a booking to a new slot. Body: `{"new_slot_id": "slot_900"}` | 200 with the updated booking, 409 new slot taken (booking unchanged), 404 |
+| POST | `/v1/bookings/{id}/cancel` | Cancel a booking. Optional body: `{"reason": "..."}` | 200 with the cancelled booking, 409 already cancelled, 422 cancellation window closed, 404 |
+| GET | `/v1/customers/{id}/bookings?status=confirmed&limit=20&cursor=...` | List a customer's bookings, filtered by status | 200, 404 |
+
+**Defending the choices (session 2):**
+- **Another partner's booking → 404, not 403.** A 403 confirms the ID exists. My answer.
+- **Cancel isn't `DELETE`:** the booking has to stay with `status: cancelled`. My answer. **Not a `PATCH` of status either** (needed help): a generic PATCH lets partners make any status change (e.g. revive a cancelled booking), and cancelling has side effects (free the slot, check the cancellation window, fire a webhook). It's a state transition, so model it as an action: `POST /bookings/{id}/cancel`. It also gets idempotency keys for free.
+- **Reschedule follows the same pattern** (my answer). Book the new slot before releasing the old one (my answer), all in one transaction: conditional update on the new slot, free the old one, repoint the booking. If the new slot is taken, return 409 and leave the booking on the old slot.
+- **List by customer:** the partner's API key identifies the partner, not the customer, so the customer ID has to be passed. Put it in the path so it's required. With user-delegated OAuth (week 3) the token could carry it. The path doesn't secure it: the server must still only return the calling partner's bookings.
+- **Cursor, not offset, here too.** I argued offset is enough because only the customer changes their own bookings. Counter: the salon can cancel too, so with `status=confirmed` items drop out mid-paging, and partners want one pagination style across the API.
 | | | | |
 | | | | |
 | | | | |
@@ -91,30 +103,90 @@ classDiagram
 
 ## Example: create booking
 
+*Session 2 (17 Dec).*
+
 **Request**
 ```http
+POST /v1/bookings
+Idempotency-Key: 3f9a1c2e-...
 
+{
+  "slot_id": "slot_812",
+  "customer_id": "cus_123"
+}
 ```
+Only the two IDs: the server gets the service, staff and business from the slot. Don't make the partner send IDs the server can work out, or you have to handle them not matching.
 
 **Response**
 ```http
+201 Created
+Location: /v1/bookings/bk_123
 
+{
+  "id": "bk_123",
+  "slot_id": "slot_812",
+  "customer_id": "cus_123",
+  "status": "confirmed"
+}
 ```
 
 ## Error format
 *One shape for every error. Show an example for "slot already taken".*
 
-```json
+*Session 2: I had `error`, `code` and `message`. Added `param` and `request_id` with a hint.*
 
+409 Conflict:
+```json
+{
+  "error": {
+    "code": "slot_unavailable",
+    "message": "Slot slot_812 has already been booked.",
+    "param": "slot_id",
+    "request_id": "req_7Hk2..."
+  }
+}
 ```
+- `code`: machine-readable, so partner code can branch on it.
+- `message`: what to show or log.
+- `param`: which field caused it.
+- `request_id`: for support and logs (also a `Request-Id` header on every response). Optional `doc_url`.
+- The point to say out loud: every error from every endpoint has this same shape.
 
 ## Deep dives
 
-### Idempotency keys
+### Double booking (concurrency)
+*Session 2: needed the answer, then said it back.*
 
+Two different partners book the same slot at the same moment. If "check it's available" and "mark it booked" are separate steps, both can see `available` and both book it. Fix: do the check and the update in one database statement, so nothing can get in between.
+
+```sql
+UPDATE slots SET status = 'booked'
+WHERE id = 'slot_812' AND status = 'available';
+```
+1 row updated: you won, create the booking, return 201. 0 rows: someone beat you, return 409. Called a conditional update, or optimistic locking.
+
+### Idempotency keys
+*Session 2: the core of this was my own answer.*
+
+The partner's POST times out (the response is lost, but the booking was made), so it retries. Without idempotency the retry gets a 409 for the user's own booking, and the app thinks it failed.
+
+Fix: the partner sends an idempotency key (a UUID per user action) and reuses it on every retry. The server stores the key with the result. If a request comes in with a key it has already seen, it returns the original 201 and the same booking, so the app gets the booking ID it never received.
+- Goes in a header, `Idempotency-Key`, not the body: it's about the request, not the booking, and one piece of middleware can handle it for every POST.
+- Same key with a different body is a partner bug: reject it with a 422. Store a hash of the body with the key to detect this.
+- Keys expire, e.g. after 24 hours.
+- Don't mix this up with concurrency: idempotency is one partner sending the same request twice, and concurrency is two partners sending different requests for the same slot.
 
 ### Versioning
+*Session 2: got the version bump and additive vs breaking myself. Deprecation was new.*
 
+Renaming `start_time` to `starts_at` is breaking, so ship `/v2` and keep `/v1` running.
+- **Safe in v1:** a new field in a response, a new optional param, a new endpoint (e.g. adding `price`).
+- **Needs v2:** removing or renaming a field, a new required param, changing a field's type or meaning.
+- Tell partners to ignore unknown fields and handle unknown enum values, because a new status like `no_show` can break a strict `switch`.
+
+**Getting partners off v1:** announce a sunset date (6 to 12 months) with a migration guide, add `Deprecation` and `Sunset` headers on v1 responses, track which API keys still call v1, contact the stragglers directly, and switch it off when usage is close to zero.
+
+Stripe's alternative: date-based versions pinned per account (`Stripe-Version: 2024-06-20`).
 
 ### Cursor pagination
 *Session 1: done, with help on the tie-breaker and the response fields.*
@@ -144,10 +216,12 @@ classDiagram
 - `limit` param with a default (20) and a max (100).
 
 ### Error handling
-
+*Session 2.* Status codes so far: 201, 409 slot taken, 404 or 422 bad `slot_id` (404 usually means the URL's resource is missing, so 422 fits an ID in the body better), 422 reused key, 429 rate limited with a `Retry-After` header. All use the error shape above.
 
 ## Stretch: notifying partners of cancellations
+*Session 2: I said it's an event, so push it with a message queue or websocket. Sharpened with a hint.*
 
+Partners are external companies, so they can't read our internal queue, and a websocket open from every partner server is awkward. Standard answer: **webhooks**. The partner registers a URL, and when the salon cancels, we POST a `booking.cancelled` event to it, signed so they can verify it's from us, and retried if their server is down. An internal queue sits behind the webhooks and drives the deliveries and retries. (Week 4 covers this in depth.)
 
 
 ---
@@ -163,6 +237,18 @@ classDiagram
 - Putting staff in the path forces one call per stylist. Make it an optional query filter instead.
 - Cursor sort order needs a unique tie-breaker: `start_time`, then `id`.
 - The pagination fields: `next_cursor` and `has_more`.
+
+**Where I needed a nudge (session 2):**
+- The 409 Conflict for "slot already taken".
+- Preventing double booking: put the check and the update in one statement (conditional update). I first confused this with idempotency.
+- Same idempotency key with a different body: reject it.
+- Error fields `param` and `request_id`.
+- Deprecating an old version.
+- Cancellation notifications: webhooks, not an internal queue or websockets.
+- Cancel as an action (`POST .../cancel`) rather than a PATCH of status.
+- List by customer: the API key identifies the partner, not the customer.
+- Offset vs cursor for the customer's bookings: the salon can change bookings too.
+- Still open: is the two-level slots path too deep (the cheat sheet says one level)?
 
 
 - [Pagination](https://docs.stripe.com/api/pagination):
