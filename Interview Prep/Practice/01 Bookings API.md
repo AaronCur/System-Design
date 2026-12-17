@@ -267,3 +267,7 @@ Partners are external companies, so they can't read our internal queue, and a we
   - Detail I didn't cover: a result is only saved once the endpoint actually starts running. If the request failed validation, nothing is saved, so the partner can fix it and retry with the same key.
   - Detail I didn't cover: two requests with the same key arriving at the same time. The second gets an error instead of running twice.
 - [Versioning](https://docs.stripe.com/api/versioning):
+  - Different approach: date-named versions instead of v1, v2. Each account is pinned to the version it started on, and can override it per request with the `Stripe-Version` header. Partners upgrade when they choose.
+  - Fixed release cadence: non-breaking changes monthly, breaking changes in a couple of bigger releases a year.
+  - The URL still says `/v1` and has never changed. Stripe makes lots of small breaking changes, so a new URL version for each one wouldn't scale. Instead, it keeps translation layers between the dated versions.
+  - Trade-off for an interview: URL versions (`/v2`) are simple and fine for rare, big changes. Date-pinned versions suit an API that changes often, but cost more to maintain.
