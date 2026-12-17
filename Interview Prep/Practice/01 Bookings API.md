@@ -262,4 +262,8 @@ Partners are external companies, so they can't read our internal queue, and a we
   - Extra fields only appear when relevant, e.g. `decline_code` for card errors. For bookings, a `slot_unavailable` error could carry something domain-specific in the same way.
   - My "key reused with a different body" case has its own type there: `idempotency_error`.
 - [Idempotent requests](https://docs.stripe.com/api/idempotent_requests):
+  - Matches my design: key in an `Idempotency-Key` header (a V4 UUID is suggested), same result returned on a retry, an error if the parameters differ, keys removed after 24 hours.
+  - Only POSTs need a key. GET and DELETE are idempotent already.
+  - Detail I didn't cover: a result is only saved once the endpoint actually starts running. If the request failed validation, nothing is saved, so the partner can fix it and retry with the same key.
+  - Detail I didn't cover: two requests with the same key arriving at the same time. The second gets an error instead of running twice.
 - [Versioning](https://docs.stripe.com/api/versioning):
