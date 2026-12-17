@@ -252,6 +252,22 @@ Partners are external companies, so they can't read our internal queue, and a we
 
 
 - [Pagination](https://docs.stripe.com/api/pagination):
+  - Two cursor params, `starting_after` and `ending_before`, so the caller can page forwards or backwards. I only had forwards.
+  - Same as mine: `has_more` in the response and a `limit` param (a query param on a GET, not a body).
+  - Auto-pagination is a feature of Stripe's client libraries (the SDK loops through the pages for you), not of the API itself. Worth mentioning: good SDKs hide pagination from partners.
+  - The Search API paginates differently: an opaque `page` token and `next_page` in the response, instead of an object ID. Search results aren't sorted by ID, so "after this ID" doesn't work there. That's the same reason I used an opaque cursor over `(start_time, id)` for slots. (A Stripe-style `starting_after=slot_815` could also work if the server looks up that slot's `start_time`, but it breaks if that slot has been deleted. An opaque token carries the values itself.)
 - [Errors](https://docs.stripe.com/api/errors):
+  - Same as mine: standard HTTP status codes, plus `code`, `message` and `param` in an `error` object.
+  - Gap: Stripe has a `type` field, a broad group (`api_error`, `card_error`, `idempotency_error`, `invalid_request_error`). The partner branches on `type` first to decide what to do (retry, show the user, or fix their own code), then on `code` for detail. Mine only had `code`.
+  - Extra fields only appear when relevant, e.g. `decline_code` for card errors. For bookings, a `slot_unavailable` error could carry something domain-specific in the same way.
+  - My "key reused with a different body" case has its own type there: `idempotency_error`.
 - [Idempotent requests](https://docs.stripe.com/api/idempotent_requests):
+  - Matches my design: key in an `Idempotency-Key` header (a V4 UUID is suggested), same result returned on a retry, an error if the parameters differ, keys removed after 24 hours.
+  - Only POSTs need a key. GET and DELETE are idempotent already.
+  - Detail I didn't cover: a result is only saved once the endpoint actually starts running. If the request failed validation, nothing is saved, so the partner can fix it and retry with the same key.
+  - Detail I didn't cover: two requests with the same key arriving at the same time. The second gets an error instead of running twice.
 - [Versioning](https://docs.stripe.com/api/versioning):
+  - Different approach: date-named versions instead of v1, v2. Each account is pinned to the version it started on, and can override it per request with the `Stripe-Version` header. Partners upgrade when they choose.
+  - Fixed release cadence: non-breaking changes monthly, breaking changes in a couple of bigger releases a year.
+  - The URL still says `/v1` and has never changed. Stripe makes lots of small breaking changes, so a new URL version for each one wouldn't scale. Instead, it keeps translation layers between the dated versions.
+  - Trade-off for an interview: URL versions (`/v2`) are simple and fine for rare, big changes. Date-pinned versions suit an API that changes often, but cost more to maintain.
