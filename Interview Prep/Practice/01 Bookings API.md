@@ -252,6 +252,10 @@ Partners are external companies, so they can't read our internal queue, and a we
 
 
 - [Pagination](https://docs.stripe.com/api/pagination):
+  - Two cursor params, `starting_after` and `ending_before`, so the caller can page forwards or backwards. I only had forwards.
+  - Same as mine: `has_more` in the response and a `limit` param (a query param on a GET, not a body).
+  - Auto-pagination is a feature of Stripe's client libraries (the SDK loops through the pages for you), not of the API itself. Worth mentioning: good SDKs hide pagination from partners.
+  - The Search API paginates differently: an opaque `page` token and `next_page` in the response, instead of an object ID. Search results aren't sorted by ID, so "after this ID" doesn't work there. That's the same reason I used an opaque cursor over `(start_time, id)` for slots.
 - [Errors](https://docs.stripe.com/api/errors):
 - [Idempotent requests](https://docs.stripe.com/api/idempotent_requests):
 - [Versioning](https://docs.stripe.com/api/versioning):
