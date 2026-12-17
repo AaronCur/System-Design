@@ -257,5 +257,9 @@ Partners are external companies, so they can't read our internal queue, and a we
   - Auto-pagination is a feature of Stripe's client libraries (the SDK loops through the pages for you), not of the API itself. Worth mentioning: good SDKs hide pagination from partners.
   - The Search API paginates differently: an opaque `page` token and `next_page` in the response, instead of an object ID. Search results aren't sorted by ID, so "after this ID" doesn't work there. That's the same reason I used an opaque cursor over `(start_time, id)` for slots. (A Stripe-style `starting_after=slot_815` could also work if the server looks up that slot's `start_time`, but it breaks if that slot has been deleted. An opaque token carries the values itself.)
 - [Errors](https://docs.stripe.com/api/errors):
+  - Same as mine: standard HTTP status codes, plus `code`, `message` and `param` in an `error` object.
+  - Gap: Stripe has a `type` field, a broad group (`api_error`, `card_error`, `idempotency_error`, `invalid_request_error`). The partner branches on `type` first to decide what to do (retry, show the user, or fix their own code), then on `code` for detail. Mine only had `code`.
+  - Extra fields only appear when relevant, e.g. `decline_code` for card errors. For bookings, a `slot_unavailable` error could carry something domain-specific in the same way.
+  - My "key reused with a different body" case has its own type there: `idempotency_error`.
 - [Idempotent requests](https://docs.stripe.com/api/idempotent_requests):
 - [Versioning](https://docs.stripe.com/api/versioning):
